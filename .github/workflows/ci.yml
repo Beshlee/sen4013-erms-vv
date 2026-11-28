@@ -19,13 +19,24 @@ jobs:
       - name: Build API
         run: dotnet build src/ERMS.Api/ERMS.Api.csproj --configuration Release
 
+      # Coverage is measured on the V&V test cases only. The shared test infrastructure's
+      # self-tests (Category=Infrastructure) also call the services and would inflate it,
+      # so they run in a separate step without coverage.
       - name: Run tests with coverage
         run: >
           dotnet test tests/ERMS.Tests/ERMS.Tests.csproj
           --configuration Release
+          --filter "Category!=Infrastructure"
           --collect:"XPlat Code Coverage"
           --results-directory coverage
           --logger "trx;LogFileName=test-results.trx"
+
+      - name: Run test infrastructure self-tests
+        run: >
+          dotnet test tests/ERMS.Tests/ERMS.Tests.csproj
+          --configuration Release
+          --no-build
+          --filter "Category=Infrastructure"
 
       - name: Coverage report
         if: always()

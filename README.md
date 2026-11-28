@@ -50,8 +50,9 @@ The tests mock the database, so no SQL Server is needed to run them.
 # Run the test suite
 dotnet test tests/ERMS.Tests/ERMS.Tests.csproj
 
-# Run with coverage (Cobertura XML under ./coverage)
-dotnet test tests/ERMS.Tests/ERMS.Tests.csproj --collect:"XPlat Code Coverage" --results-directory coverage
+# Run with coverage (Cobertura XML under ./coverage); the infrastructure self-tests are
+# excluded because they also call the services and would inflate the numbers
+dotnet test tests/ERMS.Tests/ERMS.Tests.csproj --filter "Category!=Infrastructure" --collect:"XPlat Code Coverage" --results-directory coverage
 ```
 
 To run the API itself (SQL Server LocalDB or Docker), see
@@ -63,6 +64,10 @@ To run the API itself (SQL Server LocalDB or Docker), see
   another team member. No direct pushes, no force pushes.
 - Each member works on their own branch, e.g. `test/state-transition-hasan`, and in their
   own test files. Shared test helpers are changed only by Kaan.
+- New tests use the shared test infrastructure in
+  [tests/ERMS.Tests/TestInfrastructure](tests/ERMS.Tests/TestInfrastructure/README.md):
+  in-memory fakes, builders, a standard organization and services wired with the real
+  validators.
 - Test names follow `Method_Condition_ExpectedResult` with Arrange–Act–Assert.
 - Test IDs: `REG-xx` regression · `ST-xx` state transition · `BVA-xx` boundary value ·
   `DT-xx` decision table. Every test case is also logged in the team's Google Sheets test tracker.
